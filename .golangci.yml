@@ -13,6 +13,15 @@ linters:
     - misspell
     - revive
     - bodyclose
+  # Drops revive's demand for a doc comment on every exported name.
+  exclusions:
+    presets:
+      - comments
+    rules:
+      # The tests close response bodies inside a helper, which bodyclose cannot follow.
+      - path: _test\.go
+        linters:
+          - bodyclose
 
 issues:
   max-issues-per-linter: 0
