@@ -12,13 +12,4 @@
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
-**/.terraform/*
-*.tfstate
-*.tfstate.*
-*.tfvars
-!example.tfvars
-*.dec.yaml
-secret.*.yaml
-kubeseal-cert.pem
 /.claude
-/docs

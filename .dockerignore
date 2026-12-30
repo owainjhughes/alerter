@@ -6,9 +6,8 @@ out
 **/*_test.go
 local
 charts
-platform
-infra
 argocd
 deploy
+docs
 *.md
 .golangci.yml
