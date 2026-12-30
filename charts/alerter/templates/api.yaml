@@ -10,7 +10,7 @@ spec:
         autoscaling.knative.dev/max-scale: "5"
     spec:
       containers:
-        - image: {{ .Values.image.registry }}/alerter-api:{{ .Values.image.tag }}
+        - image: {{ .Values.image.registry }}/alerter-api:{{ .Values.image.tag | default .Chart.AppVersion }}
           ports:
             - containerPort: 8080
           env:
@@ -20,6 +20,8 @@ spec:
               value: postgres://alerter:{{ .Values.postgres.password }}@postgres:5432/alerter?sslmode=disable
             - name: ALERTER_SINK_URL
               value: http://kafka-broker-ingress.knative-eventing.svc.cluster.local/{{ .Release.Namespace }}/alerter
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.otlpEndpoint }}
           readinessProbe:
             httpGet:
               path: /readyz

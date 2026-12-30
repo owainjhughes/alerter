@@ -10,12 +10,14 @@ spec:
         autoscaling.knative.dev/max-scale: "3"
     spec:
       containers:
-        - image: {{ .Values.image.registry }}/alerter-checker:{{ .Values.image.tag }}
+        - image: {{ .Values.image.registry }}/alerter-checker:{{ .Values.image.tag | default .Chart.AppVersion }}
           env:
             - name: ALERTER_LOG_FORMAT
               value: text
             - name: ALERTER_SINK_URL
               value: http://kafka-broker-ingress.knative-eventing.svc.cluster.local/{{ .Release.Namespace }}/alerter
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .Values.otlpEndpoint }}
           resources:
             requests:
               cpu: 50m

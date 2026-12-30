@@ -27,3 +27,19 @@ spec:
       apiVersion: serving.knative.dev/v1
       kind: Service
       name: evaluator
+{{- if .Values.alertWebhookUrl }}
+{{- range $transition := list "raised" "resolved" }}
+---
+apiVersion: eventing.knative.dev/v1
+kind: Trigger
+metadata:
+  name: webhook-on-alert-{{ $transition }}
+spec:
+  broker: alerter
+  filter:
+    attributes:
+      type: io.alerter.alert.{{ $transition }}
+  subscriber:
+    uri: {{ $.Values.alertWebhookUrl | quote }}
+{{- end }}
+{{- end }}
