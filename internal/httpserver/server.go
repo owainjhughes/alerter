@@ -6,12 +6,19 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 func Run(ctx context.Context, addr string, h http.Handler, log *slog.Logger) error {
+	// Probes arrive every few seconds and would bury the real traces.
+	notProbe := func(r *http.Request) bool {
+		return r.URL.Path != "/healthz" && r.URL.Path != "/readyz"
+	}
+
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           h,
+		Handler:           otelhttp.NewHandler(h, "http.server", otelhttp.WithFilter(notProbe)),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

@@ -10,6 +10,7 @@ import (
 	cloudevents "github.com/cloudevents/sdk-go/v2"
 	cehttp "github.com/cloudevents/sdk-go/v2/protocol/http"
 	"github.com/google/uuid"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 const (
@@ -20,6 +21,8 @@ const (
 )
 
 const contentTypeCloudEvent = "application/cloudevents+json"
+
+var client = &http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
 
 type MonitorSnapshot struct {
 	MonitorID           string `json:"monitorId"`
@@ -75,7 +78,7 @@ func Send(ctx context.Context, sinkURL string, e cloudevents.Event) error {
 	}
 	req.Header.Set("Content-Type", contentTypeCloudEvent)
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}
