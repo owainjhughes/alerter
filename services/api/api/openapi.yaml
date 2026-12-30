@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Alerter API
   description: Configuration and read API for the alerter platform.
-  version: 0.1.0
+  version: 1.0.0
 servers:
   - url: http://localhost:8080
     description: Local (docker-compose / go run)
@@ -159,7 +159,11 @@ components:
         target:
           type: string
           description: http(s) URL for http, host:port for tcp, hostname for dns
-        intervalSeconds: { type: integer, minimum: 5 }
+        intervalSeconds:
+          type: integer
+          minimum: 60
+          multipleOf: 60
+          description: Whole minutes only, because the scheduler ticks once a minute
         timeoutSeconds: { type: integer, minimum: 1 }
         expectedStatus:
           type: integer

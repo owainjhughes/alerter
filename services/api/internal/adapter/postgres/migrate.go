@@ -58,7 +58,7 @@ func applyMigration(ctx context.Context, pool *pgxpool.Pool, name, body string) 
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	if _, err := tx.Exec(ctx, body); err != nil {
 		return err

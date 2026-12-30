@@ -42,7 +42,7 @@ func TestMonitorRepoPostgres(t *testing.T) {
 		Name:     "pg",
 		Type:     monitor.CheckHTTP,
 		Target:   "https://example.com",
-		Interval: 30 * time.Second,
+		Interval: time.Minute,
 		Timeout:  5 * time.Second,
 		Enabled:  true,
 	})

@@ -15,6 +15,7 @@ type tickHandler struct {
 	log    *slog.Logger
 	source string
 	sink   string
+	now    func() time.Time
 }
 
 func (h *tickHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -23,31 +24,34 @@ func (h *tickHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ms, err := h.svc.List(r.Context())
+	ctx := r.Context()
+
+	ms, err := h.svc.List(ctx)
 	if err != nil {
-		h.log.Error("tick: list monitors", "err", err)
+		h.log.ErrorContext(ctx, "tick: list monitors", "err", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 
+	now := h.now()
 	emitted := 0
 	for _, m := range ms {
-		if !m.Enabled {
+		if !m.Enabled || !m.Due(now) {
 			continue
 		}
 		evt, err := events.New(events.TypeCheckRequested, h.source, snapshot(m))
 		if err != nil {
-			h.log.Error("tick: build event", "err", err)
+			h.log.ErrorContext(ctx, "tick: build event", "err", err)
 			continue
 		}
-		if err := events.Send(r.Context(), h.sink, evt); err != nil {
-			h.log.Error("tick: emit", "monitor", m.Name, "err", err)
+		if err := events.Send(ctx, h.sink, evt); err != nil {
+			h.log.ErrorContext(ctx, "tick: emit", "monitor", m.Name, "err", err)
 			continue
 		}
 		emitted++
 	}
 
-	h.log.Info("tick", "monitors", len(ms), "emitted", emitted)
+	h.log.InfoContext(ctx, "tick", "monitors", len(ms), "emitted", emitted)
 	w.WriteHeader(http.StatusAccepted)
 }
 

@@ -51,7 +51,7 @@ type Spec struct {
 }
 
 const (
-	minInterval = 5 * time.Second
+	minInterval = time.Minute
 	minTimeout  = 1 * time.Second
 	maxNameLen  = 200
 )
@@ -81,6 +81,11 @@ func (m *Monitor) Update(now time.Time, s Spec) error {
 	return nil
 }
 
+// The tick arrives once a minute, so a monitor is due on the minutes its interval divides.
+func (m *Monitor) Due(now time.Time) bool {
+	return (now.Unix()/60)%int64(m.Interval/time.Minute) == 0
+}
+
 func (m *Monitor) apply(s Spec) error {
 	name := strings.TrimSpace(s.Name)
 	switch {
@@ -99,7 +104,9 @@ func (m *Monitor) apply(s Spec) error {
 
 	switch {
 	case s.Interval < minInterval:
-		return &ValidationError{"interval", "must be at least 5s"}
+		return &ValidationError{"interval", "must be at least 60s"}
+	case s.Interval%time.Minute != 0:
+		return &ValidationError{"interval", "must be a whole number of minutes"}
 	case s.Timeout < minTimeout:
 		return &ValidationError{"timeout", "must be at least 1s"}
 	case s.Timeout > s.Interval:

@@ -12,7 +12,7 @@ import (
 func TestMonitorsCRUD(t *testing.T) {
 	srv := newTestServer(t)
 
-	body := `{"name":"api","type":"http","target":"https://example.com","intervalSeconds":30,"timeoutSeconds":5,"enabled":true}`
+	body := `{"name":"api","type":"http","target":"https://example.com","intervalSeconds":60,"timeoutSeconds":5,"enabled":true}`
 	resp, err := http.Post(srv.URL+"/v1/monitors", "application/json", bytes.NewBufferString(body))
 	if err != nil {
 		t.Fatal(err)
@@ -45,7 +45,7 @@ func TestMonitorsCRUD(t *testing.T) {
 		t.Fatalf("list len = %d, want 1", len(list))
 	}
 
-	upd := `{"name":"api2","type":"http","target":"https://example.com","intervalSeconds":60,"timeoutSeconds":5,"enabled":false}`
+	upd := `{"name":"api2","type":"http","target":"https://example.com","intervalSeconds":120,"timeoutSeconds":5,"enabled":false}`
 	req, _ := http.NewRequest(http.MethodPut, srv.URL+"/v1/monitors/"+created.ID, bytes.NewBufferString(upd))
 	resp, err = http.DefaultClient.Do(req)
 	if err != nil {
@@ -53,7 +53,7 @@ func TestMonitorsCRUD(t *testing.T) {
 	}
 	var updated monitorResponse
 	mustDecode(t, resp, &updated)
-	if updated.Name != "api2" || updated.Enabled || updated.IntervalSeconds != 60 {
+	if updated.Name != "api2" || updated.Enabled || updated.IntervalSeconds != 120 {
 		t.Fatalf("update response: %+v", updated)
 	}
 
@@ -87,7 +87,7 @@ func TestMonitorsErrors(t *testing.T) {
 		body       string
 		wantStatus int
 	}{
-		{"invalid spec", http.MethodPost, "/v1/monitors", `{"name":"","type":"http","target":"https://x","intervalSeconds":30,"timeoutSeconds":5}`, http.StatusBadRequest},
+		{"invalid spec", http.MethodPost, "/v1/monitors", `{"name":"","type":"http","target":"https://x","intervalSeconds":60,"timeoutSeconds":5}`, http.StatusBadRequest},
 		{"malformed json", http.MethodPost, "/v1/monitors", `{`, http.StatusBadRequest},
 		{"bad id", http.MethodGet, "/v1/monitors/not-a-uuid", "", http.StatusBadRequest},
 		{"missing", http.MethodGet, "/v1/monitors/" + uuid.NewString(), "", http.StatusNotFound},

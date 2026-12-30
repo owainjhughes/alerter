@@ -31,7 +31,7 @@ func NewRouter(log *slog.Logger, monitors *monitor.Service, ready health.ReadyFu
 
 	(&monitorHandler{svc: monitors, log: log}).register(mux)
 
-	mux.Handle("POST /internal/tick", &tickHandler{svc: monitors, log: log, source: "alerter-api", sink: sink})
+	mux.Handle("POST /internal/tick", &tickHandler{svc: monitors, log: log, source: "alerter-api", sink: sink, now: time.Now})
 
 	return mux
 }
